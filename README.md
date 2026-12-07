@@ -98,5 +98,4 @@ python -m figures.supplementary_persistence
 python -m analysis.compute_amoc_correlation --plot-only
 ```
 
-Figure scripts write to `outputs/final_figures/`; the AMOC figure is written to `outputs/amoc/`.
 
