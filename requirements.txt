@@ -1,0 +1,12 @@
+numpy
+pandas
+xarray
+dask[array]
+netCDF4
+cftime
+scipy
+gsw
+matplotlib
+cartopy
+cmocean
+xgcm
