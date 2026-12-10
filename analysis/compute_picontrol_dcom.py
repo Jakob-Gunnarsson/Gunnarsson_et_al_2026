@@ -18,8 +18,8 @@ import pandas as pd
 import xarray as xr
 
 from diagnostics.dcom import compute_DCOM
-from preprocessing.load_cmip6 import load_cmip6, _add_areacello, _add_thkcello
-from preprocessing.grid import standardize_dataset, _finalize_loaded_dataset
+from preprocessing.load_cmip6 import load_cmip6, _add_areacello, _add_thkcello, _derive_thkcello_from_bounds
+from preprocessing.grid import standardize_dataset, _finalize_loaded_dataset, _mask_like_reference
 
 DATA = Path(os.path.expandvars('$CMIP6_DATA'))
 MODELS = {
@@ -164,10 +164,7 @@ def calculate_model(args):
             start = time.monotonic()
             files = pair(root, year, calendar, geometry, monthly_metric, padded, months)
             year_text = f'{year:04d}' if padded else year
-            if args.model == 'E3SM-1-0':
-                # Legacy tracers call the two-element bounds dimension 'bound',
-                # but the control thickness file calls it 'bnds'. Normalize only
-                # that dimension before applying the same loader metric steps.
+            if args.model in ('E3SM-1-0', 'KIOST-ESM'):
                 parts = []
                 for file in files:
                     part = standardize_dataset(xr.open_dataset(
@@ -178,7 +175,10 @@ def calculate_model(args):
                 ds = xr.merge(parts, compat='no_conflicts')
                 settings = dict(combine='by_coords', parallel=False, compat='no_conflicts', chunks=None)
                 ds = _add_areacello(ds, root, **settings)
-                ds = _add_thkcello(ds, root, year_text, **settings)
+                if args.model == 'KIOST-ESM':
+                    ds['thkcello'] = _mask_like_reference(ds, _derive_thkcello_from_bounds(ds))
+                else:
+                    ds = _add_thkcello(ds, root, year_text, **settings)
                 ds = _finalize_loaded_dataset(ds, ['thetao', 'so'])
             else:
                 ds = load_cmip6(root, year=year_text, depth='full', variables=['thetao', 'so'],

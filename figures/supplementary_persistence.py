@@ -1,5 +1,6 @@
 """Normalized historical and piControl DCOM comparisons from saved tables."""
 
+import argparse
 from pathlib import Path
 
 import matplotlib as mpl
@@ -11,7 +12,9 @@ from scipy.stats import linregress
 
 
 NORMALIZED = Path("outputs/global/normalized")
-PICONTROL = Path("outputs/supplementary/picontrol_24_model_means_reference.csv")
+parser = argparse.ArgumentParser()
+parser.add_argument("--picontrol", type=Path, default=Path("outputs/supplementary/picontrol_24_model_means_reference.csv"))
+PICONTROL = parser.parse_args().picontrol
 OUTPUT = Path("outputs/final_figures")
 
 mpl.rcParams.update({

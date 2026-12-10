@@ -135,6 +135,9 @@ def _add_thkcello(
             return ds
 
     thkcello = _standardize_dataarray(thkcello)
+    for dim in ("y", "x"):
+        if dim in thkcello.dims and dim in ds.dims and thkcello.sizes[dim] != ds.sizes[dim]:
+            raise ValueError(f"Thickness {dim} dimension does not match tracer grid")
     # Static and monthly files can differ slightly in their level coordinates.
     if "lev" in thkcello.dims and "lev" in ds.dims and thkcello.sizes["lev"] == ds.sizes["lev"]:
         thkcello = thkcello.assign_coords(lev=ds["lev"])
