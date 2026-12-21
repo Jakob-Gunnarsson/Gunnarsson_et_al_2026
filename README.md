@@ -64,7 +64,6 @@ python -m analysis.compute_observation_local_dcom
 # Supplementary analysis.
 python -m analysis.compute_picontrol_dcom
 python -m analysis.compute_ec_earth_ensemble --start 1992 --end 2014
-python -m analysis.compute_amoc_correlation
 
 ```
 
@@ -95,7 +94,6 @@ python -m figures.supplementary_global
 python -m figures.supplementary_local_models
 python -m figures.supplementary_observation_maps
 python -m figures.supplementary_persistence
-python -m analysis.compute_amoc_correlation --plot-only
 ```
 
 
